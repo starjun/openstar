@@ -16,6 +16,20 @@ local config_dict = ngx_shared.config_dict
 local host_dict   = ngx_shared.host_dict
 local ip_dict     = ngx_shared.ip_dict
 
+--- 读取 waf rules 文件数据
+function read_rule(rulepath)
+    local file = io.open(rulepath,"r")
+    if file==nil then
+        return
+    end
+    local t = {}
+    for line in file:lines() do
+        table.insert(t,line)
+    end
+    file:close()
+    return(t)
+end
+
 
 --- 载入config.json全局基础配置
 --- 全局函数
@@ -84,6 +98,19 @@ function loadConfig()
 
     -- denyMsg list
     config.denyMsg = stool.loadjson(_basedir.."denyMsg.json")
+
+    -- STEP 15
+    -- 读取 waf rules 数据
+    local waf_rules = {}
+    local waf_rules_dir  = config.base.wafRulePath or "/opt/openresty/openstar/wafconf"
+
+    waf_rules.url_rules = read_rule(waf_rules_dir..'url')
+    waf_rules.args_rules = read_rule(waf_rules_dir..'args')
+    waf_rules.uar_rules  = read_rule(waf_rules_dir..'user-agent')
+    waf_rules.cookie_rules = read_rule(waf_rules_dir..'cookie')
+    waf_rules.post_rules   = read_rule(waf_rules_dir..'post')
+    
+    config.waf_rules = waf_rules
 
     config_dict:safe_set("config",cjson_safe.encode(config),0)
     config_dict:safe_set("config_version",0,0)

@@ -1,6 +1,7 @@
 -----  access_all by zj  -----
 local optl = require("optl")
 local stool = require("stool")
+local check = require 'waf_rule_check'
 local parser = require "resty.bodyparser"
 local ngx_var = ngx.var
 local ngx_ctx = ngx.ctx
@@ -221,7 +222,18 @@ local function get_post_form(_len)
     end
 end
 
----  SETP 0
+--- STEP -1
+--- 基础攻击检查，基于正则的检查
+if config_is_on("rule_check") then
+    local block, _type = check.rule_check(next_ctx.base_msg)
+    if block then
+        set_count_dict("rule check deny, rule type: ".._type)
+        next_ctx.waf_log = next_ctx.waf_log or "[rule check] deny, rule type: ".._type
+        action_deny()
+    end
+end
+
+---  STEP 0
 -- 获取用户真实IP（如有CDN情况下，从header头取）
 if config_is_on("realIpFrom_Mod") then
     ip = optl.loc_getRealIp(remoteIp,getDict_Config("realIpFrom_Mod")[host])
