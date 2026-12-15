@@ -790,3 +790,7 @@ Copyright (C) 2011-2016, by zj
   [25]: https://github.com/knownsec/404StarLink-Project/raw/master/logo.png "404.png"
   [26]: https://github.com/knownsec/404StarLink2.0-Galaxy
   [27]: ./doc/xq.jpg "xq.jpg"
+
+## See also
+
+[Lua Virtualizer](https://www.pelock.com/products/lua-virtualizer) — protect OpenResty Lua source (virtualization/obfuscation).
